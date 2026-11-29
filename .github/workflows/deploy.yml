@@ -36,7 +36,7 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build PawID
+      - name: Build PawID Web
         run: flutter build web --release --base-href /PawID/
 
       - name: Upload Web files
