@@ -84,7 +84,7 @@ class WelcomeScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(28),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.pink.withValues(alpha: 0.12),
+                      color: Colors.pink.withOpacity(0.12),
                       blurRadius: 25,
                       offset: const Offset(0, 10),
                     ),
