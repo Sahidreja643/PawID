@@ -36,17 +36,24 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build PawID Web
+      - name: Build PawID
         run: flutter build web --release --base-href /PawID/
-
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@v5
 
       - name: Upload Web files
         uses: actions/upload-pages-artifact@v4
         with:
           path: build/web
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy PawID
+        id: deployment
         uses: actions/deploy-pages@v4
         
