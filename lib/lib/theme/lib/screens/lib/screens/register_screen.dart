@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../models/user_profile.dart';
 import '../services/auth_service.dart';
@@ -32,8 +33,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return 'Please enter your email.';
     }
 
-    final emailPattern =
-        RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
     if (!emailPattern.hasMatch(value.trim())) {
       return 'Please enter a valid email.';
@@ -47,7 +47,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+    });
 
     try {
       final profile = UserProfile(
@@ -74,17 +76,46 @@ class _RegisterScreenState extends State<RegisterScreen> {
       Navigator.of(context).popUntil(
         (route) => route.isFirst,
       );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+
+      String message;
+
+      switch (error.code) {
+        case 'email-already-in-use':
+          message = 'This email is already registered.';
+          break;
+        case 'weak-password':
+          message = 'Please choose a stronger password.';
+          break;
+        case 'invalid-email':
+          message = 'Please enter a valid email address.';
+          break;
+        case 'network-request-failed':
+          message = 'Check your internet connection.';
+          break;
+        default:
+          message = error.message ?? 'Registration failed.';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Registration failed: $error'),
+        const SnackBar(
+          content: Text(
+            'Something went wrong. Please try again.',
+          ),
         ),
       );
     } finally {
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _isLoading = false;
+        });
       }
     }
   }
@@ -136,7 +167,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 25),
-
                 TextFormField(
                   controller: _nameController,
                   validator: Validators.validateFullName,
@@ -146,7 +176,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -157,7 +186,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _usernameController,
                   validator: Validators.validateUsername,
@@ -167,7 +195,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -190,7 +217,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 TextFormField(
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirmPassword,
@@ -218,7 +244,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 25),
-
                 SizedBox(
                   height: 52,
                   child: ElevatedButton(
