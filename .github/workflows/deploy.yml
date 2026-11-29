@@ -1,0 +1,52 @@
+
+name: Build and Deploy PawID
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Web platform
+        run: flutter create . --platforms web
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build PawID Web
+        run: flutter build web --release --base-href /PawID/
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Web files
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+
+      - name: Deploy PawID
+        uses: actions/deploy-pages@v4
+        
